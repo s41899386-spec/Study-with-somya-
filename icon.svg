@@ -1,1 +1,179 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="105" fill="#059669"/><path d="M90 140h150q35 0 35 38v195q-24-28-65-28H90z" fill="#fff"/><path d="M422 140H272q-35 0-35 38v195q24-28 65-28h120z" fill="#f59e0b"/><path d="M256 140v233" stroke="#047857" stroke-width="15"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="100%" height="100%" role="img" aria-label="Study With Somya logo">
+  <defs>
+    <clipPath id="badge-clip">
+      <circle cx="512" cy="512" r="466"/>
+    </clipPath>
+
+    <radialGradient id="bg-radial" cx="50%" cy="34%" r="68%" fx="50%" fy="28%">
+      <stop offset="0%" stop-color="#6E120D"/>
+      <stop offset="34%" stop-color="#29090C"/>
+      <stop offset="68%" stop-color="#0A1428"/>
+      <stop offset="100%" stop-color="#050811"/>
+    </radialGradient>
+
+    <linearGradient id="gold-ring" x1="12%" y1="12%" x2="88%" y2="88%">
+      <stop offset="0%" stop-color="#FFF4A8"/>
+      <stop offset="22%" stop-color="#F7C631"/>
+      <stop offset="50%" stop-color="#C97E0A"/>
+      <stop offset="78%" stop-color="#FFE678"/>
+      <stop offset="100%" stop-color="#8A4B04"/>
+    </linearGradient>
+
+    <linearGradient id="crimson-ring" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#A61914"/>
+      <stop offset="50%" stop-color="#590908"/>
+      <stop offset="100%" stop-color="#2C0404"/>
+    </linearGradient>
+
+    <radialGradient id="bulb-glow" cx="50%" cy="42%" r="55%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="38%" stop-color="#FFF066"/>
+      <stop offset="78%" stop-color="#F5B800"/>
+      <stop offset="100%" stop-color="#C47800"/>
+    </radialGradient>
+
+    <radialGradient id="bulb-aura" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFD84D" stop-opacity="0.55"/>
+      <stop offset="60%" stop-color="#FF9900" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#FF9900" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="page-left" x1="0%" y1="0%" x2="100%" y2="40%">
+      <stop offset="0%" stop-color="#E6D5B8"/>
+      <stop offset="65%" stop-color="#FBF4E4"/>
+      <stop offset="100%" stop-color="#D9C39E"/>
+    </linearGradient>
+
+    <linearGradient id="page-right" x1="100%" y1="0%" x2="0%" y2="40%">
+      <stop offset="0%" stop-color="#E6D5B8"/>
+      <stop offset="65%" stop-color="#FBF4E4"/>
+      <stop offset="100%" stop-color="#D9C39E"/>
+    </linearGradient>
+
+    <linearGradient id="metal-text" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="48%" stop-color="#E6EAF0"/>
+      <stop offset="52%" stop-color="#B8C0CC"/>
+      <stop offset="100%" stop-color="#F5F7FA"/>
+    </linearGradient>
+
+    <linearGradient id="yellow-accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#E5A200"/>
+      <stop offset="50%" stop-color="#FFE85C"/>
+      <stop offset="100%" stop-color="#E5A200"/>
+    </linearGradient>
+
+    <radialGradient id="flare-core" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="1"/>
+      <stop offset="22%" stop-color="#FFF2A6" stop-opacity="0.9"/>
+      <stop offset="55%" stop-color="#FF9D1C" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#FF7B00" stop-opacity="0"/>
+    </radialGradient>
+
+    <filter id="drop-shadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000000" flood-opacity="0.65"/>
+    </filter>
+  </defs>
+
+  <g clip-path="url(#badge-clip)">
+    <rect x="40" y="40" width="944" height="944" fill="url(#bg-radial)"/>
+
+    <!-- Subtle decorative foliage silhouettes along lower edge -->
+    <g fill="#162947" opacity="0.55">
+      <path d="M295 925 C315 875, 355 855, 395 862 C365 882, 340 902, 325 935 Z"/>
+      <path d="M335 940 C365 895, 405 882, 442 890 C408 906, 382 925, 365 952 Z"/>
+      <path d="M725 925 C705 875, 665 855, 625 862 C655 882, 680 902, 695 935 Z"/>
+      <path d="M685 940 C655 895, 615 882, 578 890 C612 906, 638 925, 655 952 Z"/>
+      <circle cx="485" cy="908" r="12"/>
+      <circle cx="515" cy="918" r="16"/>
+      <circle cx="545" cy="904" r="11"/>
+      <circle cx="460" cy="922" r="9"/>
+    </g>
+
+    <!-- Subtle star specks -->
+    <g fill="#FFF5C0">
+      <circle cx="235" cy="390" r="2.2" opacity="0.75"/>
+      <circle cx="268" cy="445" r="1.6" opacity="0.6"/>
+      <circle cx="210" cy="545" r="2.5" opacity="0.7"/>
+      <circle cx="255" cy="675" r="2" opacity="0.65"/>
+      <circle cx="775" cy="420" r="2" opacity="0.7"/>
+      <circle cx="810" cy="565" r="2.4" opacity="0.65"/>
+      <circle cx="750" cy="690" r="2.2" opacity="0.75"/>
+      <circle cx="385" cy="245" r="2" opacity="0.8"/>
+      <circle cx="645" cy="250" r="2.2" opacity="0.8"/>
+    </g>
+
+    <!-- Small four-point sparkles near bulb and stars -->
+    <g fill="#FFE875">
+      <path d="M382 308 L386 322 L400 326 L386 330 L382 344 L378 330 L364 326 L378 322 Z"/>
+      <path d="M622 325 L625 336 L636 339 L625 342 L622 353 L619 342 L608 339 L619 336 Z"/>
+      <path d="M842 478 L845 488 L855 491 L845 494 L842 504 L839 494 L829 491 L839 488 Z"/>
+    </g>
+
+    <!-- Lightbulb aura & bulb -->
+    <circle cx="512" cy="348" r="135" fill="url(#bulb-aura)"/>
+
+    <g filter="url(#drop-shadow)">
+      <!-- Bulb glass -->
+      <path d="M512 246 C464 246, 434 282, 434 322 C434 354, 456 376, 474 402 C480 411, 482 420, 483 428 L541 428 C542 420, 544 411, 550 402 C568 376, 590 354, 590 322 C590 282, 560 246, 512 246 Z" fill="url(#bulb-glow)"/>
+      <!-- Glass highlight -->
+      <path d="M462 306 C462 280, 482 262, 504 260" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" opacity="0.8"/>
+      <!-- Filament -->
+      <path d="M494 426 C492 398, 482 374, 485 356 C487 345, 502 347, 512 365 C522 347, 537 345, 539 356 C542 374, 532 398, 530 426" fill="none" stroke="#241908" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M503 356 L512 376 L521 356" fill="none" stroke="#241908" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- Screw base -->
+      <path d="M482 428 L542 428 L538 442 L486 442 Z" fill="#4A5568"/>
+      <path d="M485 442 L539 442 L535 456 L489 456 Z" fill="#2D3748"/>
+      <path d="M488 456 L536 456 L522 482 C516 491, 508 491, 502 482 Z" fill="#1A202C"/>
+      <line x1="485" y1="436" x2="539" y2="436" stroke="#A0AEC0" stroke-width="2.5"/>
+      <line x1="487" y1="450" x2="537" y2="450" stroke="#A0AEC0" stroke-width="2.5"/>
+    </g>
+
+    <!-- Open book -->
+    <g filter="url(#drop-shadow)">
+      <!-- Golden lower trim/bookmark sweep -->
+      <path d="M214 486 C315 478, 418 474, 512 492 C606 474, 709 478, 810 486 C715 470, 605 466, 512 486 C419 466, 309 470, 214 486 Z" fill="url(#yellow-accent)"/>
+
+      <!-- Left pages -->
+      <path d="M512 484 C432 454, 338 450, 248 462 L242 446 C334 432, 432 436, 512 472 Z" fill="url(#page-left)" stroke="#7A5218" stroke-width="2"/>
+      <path d="M512 472 C434 434, 344 428, 262 436 L258 418 C344 408, 434 414, 512 458 Z" fill="url(#page-left)" stroke="#7A5218" stroke-width="2"/>
+      <path d="M512 458 C438 412, 354 404, 276 410 L274 390 C358 382, 440 390, 512 444 Z" fill="url(#page-left)" stroke="#7A5218" stroke-width="2"/>
+      <path d="M512 444 C442 390, 364 380, 290 384 L290 366 C368 360, 444 370, 512 428 Z" fill="url(#page-left)" stroke="#7A5218" stroke-width="2"/>
+
+      <!-- Right pages -->
+      <path d="M512 484 C592 454, 686 450, 776 462 L782 446 C690 432, 592 436, 512 472 Z" fill="url(#page-right)" stroke="#7A5218" stroke-width="2"/>
+      <path d="M512 472 C590 434, 680 428, 762 436 L766 418 C680 408, 590 414, 512 458 Z" fill="url(#page-right)" stroke="#7A5218" stroke-width="2"/>
+      <path d="M512 458 C586 412, 670 404, 748 410 L750 390 C666 382, 584 390, 512 444 Z" fill="url(#page-right)" stroke="#7A5218" stroke-width="2"/>
+      <path d="M512 444 C582 390, 660 380, 734 384 L734 366 C656 360, 580 370, 512 428 Z" fill="url(#page-right)" stroke="#7A5218" stroke-width="2"/>
+
+      <!-- Center spine shadow -->
+      <path d="M506 426 L518 426 L516 490 L508 490 Z" fill="#3B2309"/>
+    </g>
+
+    <!-- Main Text: STUDY -->
+    <text x="512" y="592" text-anchor="middle" font-family="Montserrat, 'Segoe UI', Arial, sans-serif" font-weight="900" font-size="116" letter-spacing="5" fill="url(#metal-text)" stroke="#0A0E17" stroke-width="6" paint-order="stroke fill" filter="url(#drop-shadow)">STUDY</text>
+
+    <!-- Divider lines + WITH -->
+    <g>
+      <polygon points="152,652 384,648 384,656 152,652" fill="url(#yellow-accent)"/>
+      <polygon points="872,652 640,648 640,656 872,652" fill="url(#yellow-accent)"/>
+      <text x="512" y="672" text-anchor="middle" font-family="Montserrat, 'Segoe UI', Arial, sans-serif" font-weight="800" font-size="56" letter-spacing="4" fill="#FFE84D" stroke="#1A1200" stroke-width="3" paint-order="stroke fill">WITH</text>
+    </g>
+
+    <!-- Main Text: SOMYA -->
+    <text x="512" y="794" text-anchor="middle" font-family="Montserrat, 'Segoe UI', Arial, sans-serif" font-weight="900" font-size="122" letter-spacing="5" fill="url(#metal-text)" stroke="#0A0E17" stroke-width="6" paint-order="stroke fill" filter="url(#drop-shadow)">SOMYA</text>
+
+    <!-- Light flares around border -->
+    <circle cx="776" cy="248" r="95" fill="url(#flare-core)"/>
+    <circle cx="932" cy="542" r="75" fill="url(#flare-core)"/>
+    <circle cx="104" cy="645" r="85" fill="url(#flare-core)"/>
+    <circle cx="248" cy="852" r="85" fill="url(#flare-core)"/>
+  </g>
+
+  <!-- Outer & inner circular borders -->
+  <circle cx="512" cy="512" r="482" fill="none" stroke="url(#crimson-ring)" stroke-width="18"/>
+  <circle cx="512" cy="512" r="466" fill="none" stroke="url(#gold-ring)" stroke-width="18"/>
+  <circle cx="512" cy="512" r="455" fill="none" stroke="#FFF6B3" stroke-width="2" opacity="0.65"/>
+</svg>
+
+      
