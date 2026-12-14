@@ -29,7 +29,7 @@ const db = getFirestore(app);
 const $ = id => document.getElementById(id);
 
 // IMPORTANT: Rules ରେ ଯେଉଁ UID ଦେଇଛ, ଏଠାରେ ମଧ୍ୟ ସେହି UID ଦିଅ।
-const ADMIN_UID = "YOUR_ADMIN_UID";
+const ADMIN_UID = "7slUnzsQQ9UcXBeEMfsilRJAU4I3";
 
 let currentUser = null;
 let isAdmin = false;
