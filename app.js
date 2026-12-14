@@ -1,3 +1,4 @@
+
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 
 import {
@@ -13,7 +14,11 @@ import {
   getFirestore,
   doc,
   getDoc,
-  setDoc
+  setDoc,
+  addDoc,
+  getDocs,
+  collection,
+  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 import { firebaseConfig } from "./firebase-config.js";
@@ -23,6 +28,11 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 const $ = id => document.getElementById(id);
 
+// IMPORTANT: Rules ରେ ଯେଉଁ UID ଦେଇଛ, ଏଠାରେ ମଧ୍ୟ ସେହି UID ଦିଅ।
+const ADMIN_UID = "YOUR_ADMIN_UID";
+
+let currentUser = null;
+let isAdmin = false;
 let mode = "Books";
 let price = 998;
 let stream = "Arts";
@@ -30,6 +40,16 @@ let qs = [], qi = 0, score = 0;
 
 function msg(s) {
   $("authMsg").textContent = s;
+}
+
+function safe(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[c]);
 }
 
 // Registration
@@ -85,50 +105,61 @@ window.forgotPassword = async () => {
 
   try {
     await sendPasswordResetEmail(auth, email);
-    msg("Password Reset Link ଆପଣଙ୍କ Email କୁ ପଠାଯାଇଛି।");
+    msg("Password Reset Link Email କୁ ପଠାଯାଇଛି।");
   } catch (e) {
     msg("Error: " + e.code);
   }
 };
 
-// Authentication State
+// Authentication
 onAuthStateChanged(auth, async user => {
+  currentUser = user;
+  isAdmin = !!user && user.uid === ADMIN_UID;
+
   if (user) {
     $("login").classList.remove("active");
     $("nav").hidden = false;
     $("logoutBtn").hidden = false;
-    go("home");
-
     $("userPhone").textContent = user.email || "Student";
+    $("memberTag").textContent = isAdmin ? "Admin" : "Free Member";
 
     try {
       const snap = await getDoc(doc(db, "users", user.uid));
       if (snap.exists()) {
         const d = snap.data();
-        $("userPhone").textContent = d.phone || d.email || "Student";
-        if (d.role === "admin") {
-          $("memberTag").textContent = "Admin";
-        }
+        $("userPhone").textContent = d.email || user.email || "Student";
       }
     } catch (e) {
       console.warn(e);
     }
+
+    go("home");
   } else {
+    isAdmin = false;
     $("nav").hidden = true;
     $("logoutBtn").hidden = true;
+
     document.querySelectorAll(".page").forEach(p =>
       p.classList.remove("active")
     );
+
     $("login").classList.add("active");
   }
 });
 
 window.logout = () => signOut(auth);
 
+// Navigation
 window.go = (id, btn) => {
+  if (id === "admin" && !isAdmin) {
+    modal("Access Denied", "ଏହି Admin Panel କେବଳ ଅନୁମୋଦିତ Admin ପାଇଁ।");
+    return;
+  }
+
   document.querySelectorAll(".page").forEach(p =>
     p.classList.remove("active")
   );
+
   $(id).classList.add("active");
 
   document.querySelectorAll(".nav").forEach(n =>
@@ -144,6 +175,7 @@ window.go = (id, btn) => {
   window.scrollTo(0, 0);
 };
 
+// Theme
 window.theme = () => {
   document.body.classList.toggle("dark");
   const d = document.body.classList.contains("dark");
@@ -156,6 +188,7 @@ if (localStorage.getItem("swsDark") === "1") {
   $("themeBtn").textContent = "☀️";
 }
 
+// Modal
 window.modal = (t, b) => {
   $("modalTitle").textContent = t;
   $("modalBody").innerHTML = b;
@@ -167,9 +200,261 @@ window.closeModal = () => $("modal").classList.remove("show");
 window.social = () =>
   modal("Social Media", "YouTube, Telegram ଓ WhatsApp ଲିଙ୍କ୍ ଶୀଘ୍ର ଯୋଡ଼ାଯିବ।");
 
-window.adminInfo = () =>
-  modal("Admin Access", "Admin ଅଧିକାର କେବଳ ସୁରକ୍ଷିତ server-side setup ଦ୍ୱାରା ଦିଆଯିବ।");
+// Admin Panel
+window.adminInfo = async () => {
+  if (!currentUser || !isAdmin) {
+    modal("Admin Access", "ତୁମର Account କୁ Admin Permission ଦିଆଯାଇନାହିଁ।");
+    return;
+  }
 
+  go("admin");
+  await loadAdmin();
+};
+
+window.loadAdmin = async () => {
+  if (!isAdmin) return;
+
+  $("admin").innerHTML = `
+    <h2>Admin Dashboard 👑</h2>
+
+    <div class="card">
+      <b>Welcome Admin</b>
+      <p class="muted">${safe(currentUser.email)}</p>
+      <button class="btn outline wide" onclick="loadAdmin()">Refresh Dashboard</button>
+    </div>
+
+    <div class="card">
+      <h3>📢 Publish Notice</h3>
+      <input id="noticeTitle" class="field" placeholder="Notice Title">
+      <textarea id="noticeMessage" class="field" placeholder="Notice Details"></textarea>
+      <button class="btn green wide" onclick="addNotice()">Publish Notice</button>
+    </div>
+
+    <div class="card">
+      <h3>🎓 Add Course</h3>
+      <input id="courseName" class="field" placeholder="Course Name">
+      <input id="courseYear" class="field" placeholder="Batch Year">
+      <button class="btn green wide" onclick="addCourse()">Add Course</button>
+    </div>
+
+    <div class="card">
+      <h3>📝 Add MCQ</h3>
+      <input id="mcqSubject" class="field" placeholder="Subject">
+      <textarea id="mcqQuestion" class="field" placeholder="Question"></textarea>
+      <input id="mcqA" class="field" placeholder="Option A">
+      <input id="mcqB" class="field" placeholder="Option B">
+      <input id="mcqC" class="field" placeholder="Option C">
+      <input id="mcqD" class="field" placeholder="Option D">
+      <label>Correct Answer</label>
+      <select id="mcqCorrect" class="field">
+        <option value="0">Option A</option>
+        <option value="1">Option B</option>
+        <option value="2">Option C</option>
+        <option value="3">Option D</option>
+      </select>
+      <button class="btn green wide" onclick="addMCQ()">Save MCQ</button>
+    </div>
+
+    <div class="card">
+      <h3>📚 Add Study Material</h3>
+      <input id="materialTitle" class="field" placeholder="PDF Title">
+      <input id="materialSubject" class="field" placeholder="Subject">
+      <input id="materialURL" class="field" type="url" placeholder="PDF Link">
+      <button class="btn green wide" onclick="addMaterial()">Add Material</button>
+    </div>
+
+    <div class="card">
+      <h3>👨‍🎓 Student List</h3>
+      <button class="btn outline wide" onclick="showStudents()">View Students</button>
+      <div id="studentList"></div>
+    </div>
+
+    <div class="card">
+      <h3>🏆 Exam Results</h3>
+      <button class="btn outline wide" onclick="showResults()">View Results</button>
+      <div id="resultList"></div>
+    </div>
+
+    <div class="card">
+      <h3>📋 Published Notices</h3>
+      <button class="btn outline wide" onclick="showNotices()">View Notices</button>
+      <div id="noticeList"></div>
+    </div>
+  `;
+};
+
+// Admin write helper
+async function adminAdd(collectionName, data) {
+  if (!currentUser || !isAdmin) {
+    throw new Error("Admin permission ନାହିଁ।");
+  }
+
+  await addDoc(collection(db, collectionName), {
+    ...data,
+    createdAt: serverTimestamp(),
+    createdBy: currentUser.uid
+  });
+}
+
+window.addNotice = async () => {
+  const title = $("noticeTitle").value.trim();
+  const message = $("noticeMessage").value.trim();
+
+  if (!title || !message) {
+    alert("Notice Title ଓ Details ଲେଖନ୍ତୁ।");
+    return;
+  }
+
+  try {
+    await adminAdd("notices", { title, message });
+    alert("Notice Publish ସଫଳ!");
+    $("noticeTitle").value = "";
+    $("noticeMessage").value = "";
+  } catch (e) {
+    alert("Error: " + e.message);
+  }
+};
+
+window.addCourse = async () => {
+  const name = $("courseName").value.trim();
+  const year = $("courseYear").value.trim();
+
+  if (!name || !year) {
+    alert("Course Name ଓ Year ଦିଅନ୍ତୁ।");
+    return;
+  }
+
+  try {
+    await adminAdd("courses", { name, year });
+    alert("Course Add ହୋଇଗଲା!");
+    $("courseName").value = "";
+    $("courseYear").value = "";
+  } catch (e) {
+    alert("Error: " + e.message);
+  }
+};
+
+window.addMCQ = async () => {
+  const subject = $("mcqSubject").value.trim();
+  const question = $("mcqQuestion").value.trim();
+  const options = [
+    $("mcqA").value.trim(),
+    $("mcqB").value.trim(),
+    $("mcqC").value.trim(),
+    $("mcqD").value.trim()
+  ];
+  const correctIndex = Number($("mcqCorrect").value);
+
+  if (!subject || !question || options.some(x => !x)) {
+    alert("ସମସ୍ତ MCQ Field ପୂରଣ କରନ୍ତୁ।");
+    return;
+  }
+
+  try {
+    await adminAdd("questions", {
+      subject,
+      question,
+      options,
+      correctIndex
+    });
+    alert("MCQ Save ହୋଇଗଲା!");
+    $("mcqSubject").value = "";
+    $("mcqQuestion").value = "";
+    ["mcqA", "mcqB", "mcqC", "mcqD"].forEach(id => $(id).value = "");
+  } catch (e) {
+    alert("Error: " + e.message);
+  }
+};
+
+window.addMaterial = async () => {
+  const title = $("materialTitle").value.trim();
+  const subject = $("materialSubject").value.trim();
+  const url = $("materialURL").value.trim();
+
+  if (!title || !subject || !url || !/^https:\/\//i.test(url)) {
+    alert("Title, Subject ଓ ସଠିକ୍ HTTPS PDF Link ଦିଅନ୍ତୁ।");
+    return;
+  }
+
+  try {
+    await adminAdd("materials", { title, subject, url });
+    alert("Study Material Add ହୋଇଗଲା!");
+    $("materialTitle").value = "";
+    $("materialSubject").value = "";
+    $("materialURL").value = "";
+  } catch (e) {
+    alert("Error: " + e.message);
+  }
+};
+
+window.showStudents = async () => {
+  if (!isAdmin) return;
+
+  const box = $("studentList");
+  box.textContent = "Loading...";
+
+  try {
+    const snap = await getDocs(collection(db, "users"));
+    box.innerHTML = snap.empty
+      ? "<p>କୌଣସି Student ମିଳିଲେ ନାହିଁ।</p>"
+      : snap.docs.map(d => {
+          const u = d.data();
+          return `<div class="card">
+            <b>${safe(u.email || "No Email")}</b>
+            <p class="muted">${safe(u.phone || "Mobile not added")}</p>
+          </div>`;
+        }).join("");
+  } catch (e) {
+    box.textContent = "Student List Error: " + e.message;
+  }
+};
+
+window.showResults = async () => {
+  if (!isAdmin) return;
+
+  const box = $("resultList");
+  box.textContent = "Loading...";
+
+  try {
+    const snap = await getDocs(collection(db, "results"));
+    box.innerHTML = snap.empty
+      ? "<p>ଏପର୍ଯ୍ୟନ୍ତ Result ନାହିଁ।</p>"
+      : snap.docs.map(d => {
+          const r = d.data();
+          return `<div class="card">
+            <b>${safe(r.subject || "Exam")}</b>
+            <p>Marks: ${safe(r.marks ?? "-")}</p>
+            <p class="muted">Student UID: ${safe(r.userId || "-")}</p>
+          </div>`;
+        }).join("");
+  } catch (e) {
+    box.textContent = "Result Error: " + e.message;
+  }
+};
+
+window.showNotices = async () => {
+  if (!isAdmin) return;
+
+  const box = $("noticeList");
+  box.textContent = "Loading...";
+
+  try {
+    const snap = await getDocs(collection(db, "notices"));
+    box.innerHTML = snap.empty
+      ? "<p>କୌଣସି Notice ନାହିଁ।</p>"
+      : snap.docs.map(d => {
+          const n = d.data();
+          return `<div class="card">
+            <b>${safe(n.title || "")}</b>
+            <p>${safe(n.message || "")}</p>
+          </div>`;
+        }).join("");
+  } catch (e) {
+    box.textContent = "Notice Error: " + e.message;
+  }
+};
+
+// Subjects
 const data = {
   Arts: [
     ["MIL Odia", "📜"], ["English", "📘"], ["Education", "🎓"],
@@ -232,6 +517,7 @@ $("features").innerHTML = features.map(f =>
   <p class="muted">${f} learning material ଯୋଡ଼ାଯିବ।</p></details></div>`
 ).join("");
 
+// Practice Exam
 window.startExam = () => {
   qs = [
     ["ଓଡ଼ିଶାର ରାଜଧାନୀ କ'ଣ?", ["କଟକ", "ଭୁବନେଶ୍ୱର", "ପୁରୀ"], 1],
@@ -265,6 +551,7 @@ window.answerQ = i => {
   showQ();
 };
 
+// Books and PYQ
 window.bookMode = m => {
   mode = m;
   $("booksTab").classList.toggle("active", m === "Books");
@@ -284,6 +571,7 @@ window.renderBooks = () => {
     </div>`).join("");
 };
 
+// Promo
 window.applyPromo = () => {
   if ($("promo").value.trim().toUpperCase() === "SOMYA100") {
     price = 898;
@@ -297,3 +585,4 @@ window.applyPromo = () => {
 renderStreams();
 selectStream("Arts");
 renderBooks();
+      
