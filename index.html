@@ -1,7 +1,6 @@
 <!doctype html>
 <html lang="or">
 <head>
-  <meta name="google-site-verification" content="rwRmz5AjyhpJLVu_NhBPyxn_1flPHCxIK_72R0lkAJ4" />
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#059669">
@@ -12,6 +11,7 @@
 
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Oriya:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap');
+
 :root{--g:#059669;--gd:#047857;--gold:#f59e0b;--bg:#f8fafc;--card:#fff;--ink:#142b24;--muted:#64748b;--line:#e2e8f0}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans Oriya',Poppins,sans-serif;padding-bottom:78px}
@@ -47,14 +47,13 @@ main{max-width:780px;margin:auto;padding:15px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:9px}
 .tag{background:#d1fae5;color:#047857;border-radius:20px;padding:4px 9px;font-size:10px;font-weight:800}
 .bottom{position:fixed;bottom:0;left:0;right:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:5px 3px max(5px,env(safe-area-inset-bottom))}
-.nav{flex:1;background:none;color:var(--muted);font-size:10px;display:grid;justify-items:center;gap:2px;padding:5px 0}
+.nav{flex:1;background:none;color:var(--muted);font-size:10px;display:grid;justify-items:center;gap:2px;padding:5px 0;border:0}
 .nav span{font-size:20px}
 .nav.active{color:var(--g);font-weight:800}
 .modal{position:fixed;inset:0;background:#0009;z-index:20;display:none;align-items:center;justify-content:center;padding:16px}
 .modal.show{display:flex}
 .modalbox{background:var(--card);color:var(--ink);width:100%;max-width:440px;max-height:85vh;overflow:auto;border-radius:20px;padding:19px}
 .accordion{border-top:1px solid var(--line);padding:11px 0;font-size:13px}
-.accordion button{background:none;color:inherit;border:0;width:100%;text-align:left}
 .dark{--bg:#101b19;--card:#192824;--ink:#e5eee9;--muted:#a5b8ae;--line:#30443c}
 .dark header,.dark .bottom{background:var(--card)}
 .dark .icon{background:#20352e;color:white}
@@ -87,17 +86,22 @@ main{max-width:780px;margin:auto;padding:15px}
 <p>+2 CHSE Odisha ଓ 10th BSE ପାଇଁ ଆପଣଙ୍କ ଡିଜିଟାଲ୍ କ୍ଲାସ୍‌ରୁମ୍।</p>
 </div>
 <div class="card">
-<h2>📱 ମୋବାଇଲ୍ ନମ୍ବରରେ Login</h2>
-<p class="muted">ଆପଣଙ୍କ ମୋବାଇଲ୍ ନମ୍ବରକୁ OTP ପଠାଯିବ।</p>
-<label for="phone">ମୋବାଇଲ୍ ନମ୍ବର (+91)</label>
-<input class="field" id="phone" type="tel" inputmode="numeric" maxlength="10" placeholder="10 ଅଙ୍କର ମୋବାଇଲ୍ ନମ୍ବର">
-<div id="recaptcha-container"></div>
-<button class="btn green wide" onclick="sendOtp()">OTP ପଠାନ୍ତୁ</button>
-<div id="otpArea" class="hidden">
-<label for="otp">OTP ଦିଅନ୍ତୁ</label>
-<input class="field" id="otp" inputmode="numeric" maxlength="6" placeholder="6 ଅଙ୍କର OTP">
-<button class="btn gold wide" onclick="verifyOtp()">Verify କରି Login କରନ୍ତୁ</button>
-</div>
+<h2>🎓 Student Login / Registration</h2>
+<p class="muted">Email ଓ Password ଦ୍ୱାରା Login କରନ୍ତୁ। OTP ଦରକାର ନାହିଁ।</p>
+
+<label for="email">Email Address</label>
+<input class="field" id="email" type="email" placeholder="ଆପଣଙ୍କ Email" autocomplete="email">
+
+<label for="phone">Mobile Number (Optional)</label>
+<input class="field" id="phone" type="tel" inputmode="numeric" maxlength="10" placeholder="10 ଅଙ୍କର Mobile Number">
+
+<label for="password">Password</label>
+<input class="field" id="password" type="password" placeholder="ଅତିକମରେ 6 ଅଙ୍କର Password" autocomplete="current-password">
+
+<button class="btn green wide" onclick="login()">Login କରନ୍ତୁ</button>
+<button class="btn gold wide" onclick="register()">ନୂଆ Account ଖୋଲନ୍ତୁ</button>
+<button class="btn outline wide" onclick="forgotPassword()">Forgot Password?</button>
+
 <p id="authMsg" class="muted" role="status"></p>
 <p class="muted">Login କରିବା ଦ୍ୱାରା ଆପଣ ଆମର Terms ଓ Privacy Policy ମାନୁଛନ୍ତି।</p>
 </div>
@@ -160,7 +164,7 @@ main{max-width:780px;margin:auto;padding:15px}
 <h2>ମୋର Profile 👤</h2>
 <div class="card">
 <b id="userPhone">Student</b>
-<p class="muted">Mobile OTP Verified</p>
+<p class="muted">Email Account</p>
 <span class="tag" id="memberTag">Free Member</span>
 </div>
 <div class="card">
@@ -175,19 +179,17 @@ main{max-width:780px;margin:auto;padding:15px}
 <span class="tag">ONE-TIME PAYMENT</span>
 <h3>Complete Course</h3>
 <h2 id="price">₹998</h2>
-<button class="btn green wide" onclick="modal('Payment','ପ୍ରକୃତ ପେମେଣ୍ଟ ପାଇଁ Payment Gateway ଓ server-side verification ସଂଯୋଗ କରିବାକୁ ପଡ଼ିବ।')">Buy Now</button>
+<button class="btn green wide" onclick="modal('Payment','ପ୍ରକୃତ ପେମେଣ୍ଟ ପାଇଁ Payment Gateway ଓ server-side verification ଆବଶ୍ୟକ।')">Buy Now</button>
 </div>
 <button class="btn outline wide" onclick="adminInfo()">Admin Panel</button>
-
-<!-- Logout Button added -->
 <button class="btn outline wide" onclick="logout()">↪ Logout / ବାହାରକୁ ଯାଆନ୍ତୁ</button>
 </section>
 
 <section id="admin" class="page">
 <h2>Admin Panel 👑</h2>
 <div class="card">
-<p>Admin access କେବଳ Firebase custom claim ଥିବା ଅନୁମୋଦିତ account କୁ ଦିଆଯିବ।</p>
-<p class="muted">Student login ରୁ ସାଧାରଣ user କୁ Admin ଅଧିକାର ମିଳିବ ନାହିଁ। Admin tools ପାଇଁ server-side role setup ଆବଶ୍ୟକ।</p>
+<p>Admin access କେବଳ ଅନୁମୋଦିତ account କୁ ଦିଆଯିବ।</p>
+<p class="muted">Admin tools ପାଇଁ server-side role setup ଆବଶ୍ୟକ।</p>
 </div>
 </section>
 </main>
