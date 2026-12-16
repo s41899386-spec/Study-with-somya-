@@ -1,4 +1,4 @@
- { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 
 import {
   getAuth,
@@ -22,13 +22,14 @@ import {
 
 import { firebaseConfig } from "./firebase-config.js";
 
+// Firebase Setup
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 const $ = id => document.getElementById(id);
 
-// IMPORTANT: Rules ରେ ଯେଉଁ UID ଦେଇଛ, ଏଠାରେ ମଧ୍ୟ ସେହି UID ଦିଅ।
-const ADMIN_UID = "7slUnzsQQ9UcXBeEMfsilRJAU4I3";
+// ଏଠାରେ ନିଜର ପୁରୁଣା Admin UID ବସାଅ
+const ADMIN_UID = "YOUR_EXISTING_ADMIN_UID";
 
 let currentUser = null;
 let isAdmin = false;
@@ -37,6 +38,7 @@ let price = 998;
 let stream = "Arts";
 let qs = [], qi = 0, score = 0;
 
+// Helper
 function msg(s) {
   $("authMsg").textContent = s;
 }
@@ -64,13 +66,16 @@ window.register = async () => {
 
   try {
     msg("Account ତିଆରି ହେଉଛି...");
-    const result = await createUserWithEmailAndPassword(auth, email, password);
+
+    const result = await createUserWithEmailAndPassword(
+      auth, email, password
+    );
 
     await setDoc(doc(db, "users", result.user.uid), {
       email,
       phone,
       role: "student",
-      createdAt: new Date()
+      createdAt: serverTimestamp()
     });
 
     msg("Registration ସଫଳ!");
@@ -83,6 +88,11 @@ window.register = async () => {
 window.login = async () => {
   const email = $("email").value.trim();
   const password = $("password").value;
+
+  if (!email || !password) {
+    msg("Email ଓ Password ଦିଅନ୍ତୁ।");
+    return;
+  }
 
   try {
     msg("Login ହେଉଛି...");
@@ -119,20 +129,24 @@ onAuthStateChanged(auth, async user => {
     $("login").classList.remove("active");
     $("nav").hidden = false;
     $("logoutBtn").hidden = false;
+
     $("userPhone").textContent = user.email || "Student";
     $("memberTag").textContent = isAdmin ? "Admin" : "Free Member";
 
     try {
       const snap = await getDoc(doc(db, "users", user.uid));
+
       if (snap.exists()) {
         const d = snap.data();
         $("userPhone").textContent = d.email || user.email || "Student";
       }
     } catch (e) {
-      console.warn(e);
+      console.warn("Profile Error:", e);
     }
 
     go("home");
+    loadHomeNotices();
+
   } else {
     isAdmin = false;
     $("nav").hidden = true;
@@ -165,10 +179,13 @@ window.go = (id, btn) => {
     n.classList.remove("active")
   );
 
-  if (btn) btn.classList.add("active");
-  else {
+  if (btn) {
+    btn.classList.add("active");
+  } else {
     const idx = ["home", "course", "exam", "books", "profile"].indexOf(id);
-    if (idx >= 0) document.querySelectorAll(".nav")[idx].classList.add("active");
+    if (idx >= 0) {
+      document.querySelectorAll(".nav")[idx].classList.add("active");
+    }
   }
 
   window.scrollTo(0, 0);
@@ -177,8 +194,10 @@ window.go = (id, btn) => {
 // Theme
 window.theme = () => {
   document.body.classList.toggle("dark");
+
   const d = document.body.classList.contains("dark");
   $("themeBtn").textContent = d ? "☀️" : "🌙";
+
   localStorage.setItem("swsDark", d ? "1" : "0");
 };
 
@@ -194,10 +213,13 @@ window.modal = (t, b) => {
   $("modal").classList.add("show");
 };
 
-window.closeModal = () => $("modal").classList.remove("show");
+window.closeModal = () => {
+  $("modal").classList.remove("show");
+};
 
-window.social = () =>
+window.social = () => {
   modal("Social Media", "YouTube, Telegram ଓ WhatsApp ଲିଙ୍କ୍ ଶୀଘ୍ର ଯୋଡ଼ାଯିବ।");
+};
 
 // Admin Panel
 window.adminInfo = async () => {
@@ -244,6 +266,7 @@ window.loadAdmin = async () => {
       <input id="mcqB" class="field" placeholder="Option B">
       <input id="mcqC" class="field" placeholder="Option C">
       <input id="mcqD" class="field" placeholder="Option D">
+
       <label>Correct Answer</label>
       <select id="mcqCorrect" class="field">
         <option value="0">Option A</option>
@@ -251,6 +274,7 @@ window.loadAdmin = async () => {
         <option value="2">Option C</option>
         <option value="3">Option D</option>
       </select>
+
       <button class="btn green wide" onclick="addMCQ()">Save MCQ</button>
     </div>
 
@@ -295,6 +319,7 @@ async function adminAdd(collectionName, data) {
   });
 }
 
+// Publish Notice
 window.addNotice = async () => {
   const title = $("noticeTitle").value.trim();
   const message = $("noticeMessage").value.trim();
@@ -306,14 +331,21 @@ window.addNotice = async () => {
 
   try {
     await adminAdd("notices", { title, message });
+
     alert("Notice Publish ସଫଳ!");
+
     $("noticeTitle").value = "";
     $("noticeMessage").value = "";
+
+    await showNotices();
+    await loadHomeNotices();
+
   } catch (e) {
     alert("Error: " + e.message);
   }
 };
 
+// Add Course
 window.addCourse = async () => {
   const name = $("courseName").value.trim();
   const year = $("courseYear").value.trim();
@@ -326,6 +358,7 @@ window.addCourse = async () => {
   try {
     await adminAdd("courses", { name, year });
     alert("Course Add ହୋଇଗଲା!");
+
     $("courseName").value = "";
     $("courseYear").value = "";
   } catch (e) {
@@ -333,15 +366,18 @@ window.addCourse = async () => {
   }
 };
 
+// Add MCQ
 window.addMCQ = async () => {
   const subject = $("mcqSubject").value.trim();
   const question = $("mcqQuestion").value.trim();
+
   const options = [
     $("mcqA").value.trim(),
     $("mcqB").value.trim(),
     $("mcqC").value.trim(),
     $("mcqD").value.trim()
   ];
+
   const correctIndex = Number($("mcqCorrect").value);
 
   if (!subject || !question || options.some(x => !x)) {
@@ -356,15 +392,19 @@ window.addMCQ = async () => {
       options,
       correctIndex
     });
+
     alert("MCQ Save ହୋଇଗଲା!");
+
     $("mcqSubject").value = "";
     $("mcqQuestion").value = "";
     ["mcqA", "mcqB", "mcqC", "mcqD"].forEach(id => $(id).value = "");
+
   } catch (e) {
     alert("Error: " + e.message);
   }
 };
 
+// Add Study Material
 window.addMaterial = async () => {
   const title = $("materialTitle").value.trim();
   const subject = $("materialSubject").value.trim();
@@ -377,15 +417,19 @@ window.addMaterial = async () => {
 
   try {
     await adminAdd("materials", { title, subject, url });
+
     alert("Study Material Add ହୋଇଗଲା!");
+
     $("materialTitle").value = "";
     $("materialSubject").value = "";
     $("materialURL").value = "";
+
   } catch (e) {
     alert("Error: " + e.message);
   }
 };
 
+// Student List
 window.showStudents = async () => {
   if (!isAdmin) return;
 
@@ -394,20 +438,24 @@ window.showStudents = async () => {
 
   try {
     const snap = await getDocs(collection(db, "users"));
+
     box.innerHTML = snap.empty
       ? "<p>କୌଣସି Student ମିଳିଲେ ନାହିଁ।</p>"
       : snap.docs.map(d => {
           const u = d.data();
+
           return `<div class="card">
             <b>${safe(u.email || "No Email")}</b>
             <p class="muted">${safe(u.phone || "Mobile not added")}</p>
           </div>`;
         }).join("");
+
   } catch (e) {
     box.textContent = "Student List Error: " + e.message;
   }
 };
 
+// Exam Results
 window.showResults = async () => {
   if (!isAdmin) return;
 
@@ -416,21 +464,25 @@ window.showResults = async () => {
 
   try {
     const snap = await getDocs(collection(db, "results"));
+
     box.innerHTML = snap.empty
       ? "<p>ଏପର୍ଯ୍ୟନ୍ତ Result ନାହିଁ।</p>"
       : snap.docs.map(d => {
           const r = d.data();
+
           return `<div class="card">
             <b>${safe(r.subject || "Exam")}</b>
             <p>Marks: ${safe(r.marks ?? "-")}</p>
             <p class="muted">Student UID: ${safe(r.userId || "-")}</p>
           </div>`;
         }).join("");
+
   } catch (e) {
     box.textContent = "Result Error: " + e.message;
   }
 };
 
+// Admin Published Notices
 window.showNotices = async () => {
   if (!isAdmin) return;
 
@@ -439,62 +491,132 @@ window.showNotices = async () => {
 
   try {
     const snap = await getDocs(collection(db, "notices"));
+
     box.innerHTML = snap.empty
       ? "<p>କୌଣସି Notice ନାହିଁ।</p>"
       : snap.docs.map(d => {
           const n = d.data();
+
           return `<div class="card">
             <b>${safe(n.title || "")}</b>
             <p>${safe(n.message || "")}</p>
           </div>`;
         }).join("");
+
   } catch (e) {
     box.textContent = "Notice Error: " + e.message;
+  }
+};
+
+// Home Page Notice Board
+window.loadHomeNotices = async () => {
+  const box = $("homeNoticeList");
+
+  if (!box || !currentUser) return;
+
+  box.innerHTML = '<p class="muted">Notice ଲୋଡ୍ ହେଉଛି...</p>';
+
+  try {
+    const snap = await getDocs(collection(db, "notices"));
+
+    if (snap.empty) {
+      box.innerHTML = '<p class="muted">ବର୍ତ୍ତମାନ କୌଣସି Notice ନାହିଁ।</p>';
+      return;
+    }
+
+    const notices = snap.docs.map(d => d.data());
+
+    notices.sort((a, b) => {
+      const ta = a.createdAt?.toMillis?.() || 0;
+      const tb = b.createdAt?.toMillis?.() || 0;
+      return tb - ta;
+    });
+
+    box.innerHTML = notices.map(n => `
+      <div class="notice-item">
+        <b>📢 ${safe(n.title || "Notice")}</b>
+        <p>${safe(n.message || "")}</p>
+      </div>
+    `).join("");
+
+  } catch (e) {
+    console.error("Home Notice Error:", e);
+
+    box.innerHTML =
+      '<p class="muted">Notice ଲୋଡ୍ ହୋଇପାରିଲା ନାହିଁ। ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।</p>';
   }
 };
 
 // Subjects
 const data = {
   Arts: [
-    ["MIL Odia", "📜"], ["English", "📘"], ["Education", "🎓"],
-    ["Political Science", "🏛️"], ["History", "🏺"],
-    ["Optional Odia", "📝"], ["Logic", "🧠"], ["Sociology", "👥"],
-    ["Psychology", "💭"], ["Geography", "🌍"],
-    ["Economics", "📈"], ["IT", "💻"]
+    ["MIL Odia", "📜"],
+    ["English", "📘"],
+    ["Education", "🎓"],
+    ["Political Science", "🏛️"],
+    ["History", "🏺"],
+    ["Optional Odia", "📝"],
+    ["Logic", "🧠"],
+    ["Sociology", "👥"],
+    ["Psychology", "💭"],
+    ["Geography", "🌍"],
+    ["Economics", "📈"],
+    ["IT", "💻"]
   ],
+
   Science: [
-    ["MIL Odia", "📜"], ["English", "📘"], ["Physics", "⚛️"],
-    ["Chemistry", "🧪"], ["Mathematics", "📐"],
-    ["Biology", "🧬"], ["Computer Science", "💻"]
+    ["MIL Odia", "📜"],
+    ["English", "📘"],
+    ["Physics", "⚛️"],
+    ["Chemistry", "🧪"],
+    ["Mathematics", "📐"],
+    ["Biology", "🧬"],
+    ["Computer Science", "💻"]
   ],
+
   Commerce: [
-    ["MIL Odia", "📜"], ["English", "📘"], ["Accountancy", "🧮"],
-    ["Business Studies", "🏢"], ["Economics", "📈"],
+    ["MIL Odia", "📜"],
+    ["English", "📘"],
+    ["Accountancy", "🧮"],
+    ["Business Studies", "🏢"],
+    ["Economics", "📈"],
     ["Business Mathematics", "📊"]
   ],
+
   "10th": [
-    ["MIL Odia", "📜"], ["English", "📘"], ["Mathematics", "📐"],
-    ["General Science", "🔬"], ["Social Science", "🌍"],
+    ["MIL Odia", "📜"],
+    ["English", "📘"],
+    ["Mathematics", "📐"],
+    ["General Science", "🔬"],
+    ["Social Science", "🌍"],
     ["Sanskrit", "📖"]
   ]
 };
 
 function renderStreams() {
   $("streams").innerHTML = ["Arts", "Science", "Commerce", "10th"]
-    .map(s => `<button class="pill ${s === stream ? "active" : ""}"
-    onclick="selectStream('${s}')">${s}</button>`).join("");
+    .map(s => `
+      <button class="pill ${s === stream ? "active" : ""}"
+      onclick="selectStream('${s}')">${s}</button>
+    `).join("");
 }
 
 window.selectStream = s => {
   stream = s;
   renderStreams();
+
   $("subjectTitle").textContent = s + " ବିଷୟ";
-  $("subjects").innerHTML = data[s].map(([n, e]) =>
-    `<button class="card subject" onclick="modal('${n}','${n} ପାଇଁ ପାଠ୍ୟ ସାମଗ୍ରୀ ଶୀଘ୍ର ଯୋଡ଼ାଯିବ।')">
-    <span>${e}</span><b>${n}</b></button>`
-  ).join("");
+
+  $("subjects").innerHTML = data[s].map(([n, e]) => `
+    <button class="card subject"
+      onclick="modal('${n}','${n} ପାଇଁ ପାଠ୍ୟ ସାମଗ୍ରୀ ଶୀଘ୍ର ଯୋଡ଼ାଯିବ।')">
+      <span>${e}</span>
+      <b>${n}</b>
+    </button>
+  `).join("");
 };
 
+// Courses
 const features = [
   "Chapter-wise MCQs",
   "2 & 3 Mark Questions",
@@ -505,16 +627,28 @@ const features = [
 ];
 
 $("courses").innerHTML = ["Arts", "Science", "Commerce", "10th"]
-  .map(s => `<div class="card">
-  <div class="row"><b>${s} Batch</b><span class="tag">2026–27</span></div>
-  <p class="muted">Board Exam 2027 Preparation</p>
-  <button class="btn green wide" onclick="modal('${s} Batch','Course materials ଶୀଘ୍ର ଯୋଡ଼ାଯିବ।')">View Course</button>
-  </div>`).join("");
+  .map(s => `
+    <div class="card">
+      <div class="row">
+        <b>${s} Batch</b>
+        <span class="tag">2026–27</span>
+      </div>
+      <p class="muted">Board Exam 2027 Preparation</p>
+      <button class="btn green wide"
+        onclick="modal('${s} Batch','Course materials ଶୀଘ୍ର ଯୋଡ଼ାଯିବ।')">
+        View Course
+      </button>
+    </div>
+  `).join("");
 
-$("features").innerHTML = features.map(f =>
-  `<div class="accordion"><details><summary>${f}</summary>
-  <p class="muted">${f} learning material ଯୋଡ଼ାଯିବ।</p></details></div>`
-).join("");
+$("features").innerHTML = features.map(f => `
+  <div class="accordion">
+    <details>
+      <summary>${f}</summary>
+      <p class="muted">${f} learning material ଯୋଡ଼ାଯିବ।</p>
+    </details>
+  </div>
+`).join("");
 
 // Practice Exam
 window.startExam = () => {
@@ -523,6 +657,7 @@ window.startExam = () => {
     ["କୋଷର Powerhouse କାହାକୁ କୁହାଯାଏ?", ["Nucleus", "Mitochondria", "Ribosome"], 1],
     ["ଭାରତର ସମ୍ବିଧାନ କେବେ କାର୍ଯ୍ୟକାରୀ ହେଲା?", ["୧୯୪୭", "୧୯୫୦", "୧୯୫୨"], 1]
   ];
+
   qi = 0;
   score = 0;
   showQ();
@@ -530,18 +665,24 @@ window.startExam = () => {
 
 function showQ() {
   if (qi >= qs.length) {
-    $("examArea").innerHTML = `<p>ପରୀକ୍ଷା ସମାପ୍ତ। ସ୍କୋର ${score}/${qs.length}</p>`;
+    $("examArea").innerHTML =
+      `<p>ପରୀକ୍ଷା ସମାପ୍ତ। ସ୍କୋର ${score}/${qs.length}</p>`;
     return;
   }
 
   const q = qs[qi];
-  $("examArea").innerHTML = `<div class="card">
-  <p class="muted">ପ୍ରଶ୍ନ ${qi + 1}/${qs.length}</p>
-  <b>${q[0]}</b>
-  ${q[1].map((a, i) =>
-    `<button class="field" onclick="answerQ(${i})">${"ABC"[i]}. ${a}</button>`
-  ).join("")}
-  </div>`;
+
+  $("examArea").innerHTML = `
+    <div class="card">
+      <p class="muted">ପ୍ରଶ୍ନ ${qi + 1}/${qs.length}</p>
+      <b>${q[0]}</b>
+      ${q[1].map((a, i) => `
+        <button class="field" onclick="answerQ(${i})">
+          ${"ABC"[i]}. ${a}
+        </button>
+      `).join("")}
+    </div>
+  `;
 }
 
 window.answerQ = i => {
@@ -553,8 +694,10 @@ window.answerQ = i => {
 // Books and PYQ
 window.bookMode = m => {
   mode = m;
+
   $("booksTab").classList.toggle("active", m === "Books");
   $("pyqTab").classList.toggle("active", m === "PYQ");
+
   renderBooks();
 };
 
@@ -564,10 +707,18 @@ window.renderBooks = () => {
 
   $("bookList").innerHTML = all
     .filter(n => n.toLowerCase().includes(q))
-    .map(n => `<div class="card row">
-    <div><b>${n}</b><p class="muted">${mode}</p></div>
-    <button class="btn green" onclick="modal('${n}','ଏହି ${mode} PDF ଶୀଘ୍ର ଯୋଡ଼ାଯିବ।')">ଖୋଲନ୍ତୁ</button>
-    </div>`).join("");
+    .map(n => `
+      <div class="card row">
+        <div>
+          <b>${n}</b>
+          <p class="muted">${mode}</p>
+        </div>
+        <button class="btn green"
+          onclick="modal('${n}','ଏହି ${mode} PDF ଶୀଘ୍ର ଯୋଡ଼ାଯିବ।')">
+          ଖୋଲନ୍ତୁ
+        </button>
+      </div>
+    `).join("");
 };
 
 // Promo
@@ -581,7 +732,8 @@ window.applyPromo = () => {
   }
 };
 
+// Initial Render
 renderStreams();
 selectStream("Arts");
 renderBooks();
-      
+   
