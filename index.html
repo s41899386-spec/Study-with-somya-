@@ -12,23 +12,49 @@
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Oriya:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap');
 
-:root{--g:#059669;--gd:#047857;--gold:#f59e0b;--bg:#f8fafc;--card:#fff;--ink:#142b24;--muted:#64748b;--line:#e2e8f0}
+:root{
+--g:#059669;--gd:#047857;--gold:#f59e0b;
+--bg:#f8fafc;--card:#fff;--ink:#142b24;
+--muted:#64748b;--line:#e2e8f0
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans Oriya',Poppins,sans-serif;padding-bottom:78px}
+body{
+margin:0;background:var(--bg);color:var(--ink);
+font-family:'Noto Sans Oriya',Poppins,sans-serif;
+padding-bottom:78px
+}
 button,input,select{font:inherit}
 button{cursor:pointer}
-header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;align-items:center;justify-content:space-between}
+header{
+position:sticky;top:0;z-index:5;background:var(--card);
+border-bottom:1px solid var(--line);padding:10px 14px;
+display:flex;align-items:center;justify-content:space-between
+}
 .brand{display:flex;align-items:center;gap:9px}
-.logo{width:40px;height:40px;border-radius:12px;background:var(--g);color:#fff;display:grid;place-items:center;font:bold 23px Poppins}
+.logo{
+width:40px;height:40px;border-radius:12px;
+background:var(--g);color:#fff;display:grid;
+place-items:center;font:bold 23px Poppins
+}
 .brand b{font:800 15px Poppins}
 .brand small{display:block;color:var(--muted);font-size:10px}
 .actions{display:flex;gap:6px}
-.icon{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px}
+.icon{
+border:1px solid var(--line);background:var(--bg);
+border-radius:10px;padding:8px
+}
 main{max-width:780px;margin:auto;padding:15px}
 .page{display:none}
 .page.active{display:block}
-.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:15px;margin:10px 0;box-shadow:0 3px 13px #0f172a08}
-.hero{border-radius:22px;padding:22px;color:#fff;background:linear-gradient(125deg,#064e3b,#059669 68%,#10b981)}
+.card{
+background:var(--card);border:1px solid var(--line);
+border-radius:17px;padding:15px;margin:10px 0;
+box-shadow:0 3px 13px #0f172a08
+}
+.hero{
+border-radius:22px;padding:22px;color:#fff;
+background:linear-gradient(125deg,#064e3b,#059669 68%,#10b981)
+}
 .hero h1{font:800 28px Poppins;margin:10px 0}
 .muted{color:var(--muted);font-size:12px}
 .btn{padding:11px 15px;border:0;border-radius:11px;font-weight:800}
@@ -36,32 +62,70 @@ main{max-width:780px;margin:auto;padding:15px}
 .gold{background:var(--gold);color:#302200}
 .outline{border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .wide{width:100%;margin-top:9px}
-.field{display:block;width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--ink);margin:7px 0;outline-color:var(--g)}
+.field{
+display:block;width:100%;padding:12px;
+border:1px solid var(--line);border-radius:11px;
+background:var(--card);color:var(--ink);
+margin:7px 0;outline-color:var(--g)
+}
 .pills{display:flex;gap:7px;overflow:auto}
-.pill{border:1px solid var(--line);background:var(--card);border-radius:30px;padding:8px 13px;white-space:nowrap;font-size:12px}
+.pill{
+border:1px solid var(--line);background:var(--card);
+border-radius:30px;padding:8px 13px;
+white-space:nowrap;font-size:12px
+}
 .pill.active{background:var(--g);border-color:var(--g);color:#fff}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .subject{text-align:center;min-height:105px}
 .subject span{display:block;font-size:26px;margin-bottom:6px}
 .subject b{font-size:12px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:9px}
-.tag{background:#d1fae5;color:#047857;border-radius:20px;padding:4px 9px;font-size:10px;font-weight:800}
-.bottom{position:fixed;bottom:0;left:0;right:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:5px 3px max(5px,env(safe-area-inset-bottom))}
-.nav{flex:1;background:none;color:var(--muted);font-size:10px;display:grid;justify-items:center;gap:2px;padding:5px 0;border:0}
+.tag{
+background:#d1fae5;color:#047857;border-radius:20px;
+padding:4px 9px;font-size:10px;font-weight:800
+}
+.bottom{
+position:fixed;bottom:0;left:0;right:0;z-index:6;
+background:var(--card);border-top:1px solid var(--line);
+display:flex;justify-content:space-around;
+padding:5px 3px max(5px,env(safe-area-inset-bottom))
+}
+.nav{
+flex:1;background:none;color:var(--muted);font-size:10px;
+display:grid;justify-items:center;gap:2px;padding:5px 0;border:0
+}
 .nav span{font-size:20px}
 .nav.active{color:var(--g);font-weight:800}
-.modal{position:fixed;inset:0;background:#0009;z-index:20;display:none;align-items:center;justify-content:center;padding:16px}
+.modal{
+position:fixed;inset:0;background:#0009;z-index:20;
+display:none;align-items:center;justify-content:center;padding:16px
+}
 .modal.show{display:flex}
-.modalbox{background:var(--card);color:var(--ink);width:100%;max-width:440px;max-height:85vh;overflow:auto;border-radius:20px;padding:19px}
+.modalbox{
+background:var(--card);color:var(--ink);width:100%;
+max-width:440px;max-height:85vh;overflow:auto;
+border-radius:20px;padding:19px
+}
 .accordion{border-top:1px solid var(--line);padding:11px 0;font-size:13px}
-.dark{--bg:#101b19;--card:#192824;--ink:#e5eee9;--muted:#a5b8ae;--line:#30443c}
+.dark{
+--bg:#101b19;--card:#192824;--ink:#e5eee9;
+--muted:#a5b8ae;--line:#30443c
+}
 .dark header,.dark .bottom{background:var(--card)}
 .dark .icon{background:#20352e;color:white}
 .dark .tag{background:#174b3b;color:#a7f3d0}
 .dark .pill{color:var(--ink)}
 .dark .pill.active{color:white}
 .hidden{display:none!important}
-@media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.notice-item{
+border:1px solid var(--line);border-radius:12px;
+padding:12px;margin-top:10px;background:var(--bg)
+}
+.notice-item b{display:block;margin-bottom:6px}
+.notice-item p{margin:0;font-size:13px;white-space:pre-wrap}
+@media(min-width:650px){
+.grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 </style>
 </head>
 
@@ -69,7 +133,10 @@ main{max-width:780px;margin:auto;padding:15px}
 <header>
 <div class="brand">
 <div class="logo">S</div>
-<div><b>Study with Somya</b><small>Learn • Practice • Succeed</small></div>
+<div>
+<b>Study with Somya</b>
+<small>Learn • Practice • Succeed</small>
+</div>
 </div>
 <div class="actions">
 <button class="icon" onclick="social()">🔗</button>
@@ -79,12 +146,14 @@ main{max-width:780px;margin:auto;padding:15px}
 </header>
 
 <main>
+
 <section id="login" class="page active">
 <div class="hero">
 <small>WELCOME TO</small>
 <h1>Study with Somya</h1>
 <p>+2 CHSE Odisha ଓ 10th BSE ପାଇଁ ଆପଣଙ୍କ ଡିଜିଟାଲ୍ କ୍ଲାସ୍‌ରୁମ୍।</p>
 </div>
+
 <div class="card">
 <h2>🎓 Student Login / Registration</h2>
 <p class="muted">Email ଓ Password ଦ୍ୱାରା Login କରନ୍ତୁ। OTP ଦରକାର ନାହିଁ।</p>
@@ -114,13 +183,21 @@ main{max-width:780px;margin:auto;padding:15px}
 <p>Board Exam 2027 Preparation</p>
 <button class="btn gold" onclick="go('course')">Join Now →</button>
 </div>
+
 <h3>ଆପଣଙ୍କ Stream ବାଛନ୍ତୁ</h3>
 <div class="pills" id="streams"></div>
+
 <h3 id="subjectTitle">Arts ବିଷୟ</h3>
 <div class="grid" id="subjects"></div>
+
 <div class="card">
+<div class="row">
 <b>📢 Notice Board</b>
-<p class="muted">ନୂଆ କ୍ଲାସ୍ ଓ ପରୀକ୍ଷା ସମ୍ବନ୍ଧୀୟ ସୂଚନା ଏଠାରେ ଦେଖନ୍ତୁ।</p>
+<span class="tag">Latest Updates</span>
+</div>
+<div id="homeNoticeList">
+<p class="muted">Notice ଲୋଡ୍ ହେଉଛି...</p>
+</div>
 </div>
 </section>
 
@@ -138,11 +215,17 @@ main{max-width:780px;margin:auto;padding:15px}
 <div class="card">
 <p class="muted">Practice MCQ ପରୀକ୍ଷା</p>
 <select id="examSubject" class="field">
-<option>Education</option><option>History</option><option>Political Science</option><option>MIL Odia</option><option>Physics</option><option>Mathematics</option>
+<option>Education</option>
+<option>History</option>
+<option>Political Science</option>
+<option>MIL Odia</option>
+<option>Physics</option>
+<option>Mathematics</option>
 </select>
 <button class="btn green wide" onclick="startExam()">ପରୀକ୍ଷା ଆରମ୍ଭ</button>
 <div id="examArea"></div>
 </div>
+
 <div class="card">
 <b>⚔️ Friend Circle Quiz</b>
 <p class="muted">Live quiz duel ପାଇଁ backend ଓ realtime database ସଂଯୋଗ ଆବଶ୍ୟକ।</p>
@@ -167,6 +250,7 @@ main{max-width:780px;margin:auto;padding:15px}
 <p class="muted">Email Account</p>
 <span class="tag" id="memberTag">Free Member</span>
 </div>
+
 <div class="card">
 <b>🎁 Promo Code</b>
 <div class="row">
@@ -175,12 +259,14 @@ main{max-width:780px;margin:auto;padding:15px}
 </div>
 <p id="promoMsg" class="muted"></p>
 </div>
+
 <div class="card">
 <span class="tag">ONE-TIME PAYMENT</span>
 <h3>Complete Course</h3>
 <h2 id="price">₹998</h2>
 <button class="btn green wide" onclick="modal('Payment','ପ୍ରକୃତ ପେମେଣ୍ଟ ପାଇଁ Payment Gateway ଓ server-side verification ଆବଶ୍ୟକ।')">Buy Now</button>
 </div>
+
 <button class="btn outline wide" onclick="adminInfo()">Admin Panel</button>
 <button class="btn outline wide" onclick="logout()">↪ Logout / ବାହାରକୁ ଯାଆନ୍ତୁ</button>
 </section>
@@ -192,6 +278,7 @@ main{max-width:780px;margin:auto;padding:15px}
 <p class="muted">Admin tools ପାଇଁ server-side role setup ଆବଶ୍ୟକ।</p>
 </div>
 </section>
+
 </main>
 
 <nav class="bottom" id="nav" hidden>
@@ -214,4 +301,5 @@ main{max-width:780px;margin:auto;padding:15px}
 
 <script type="module" src="app.js"></script>
 </body>
-</html>
+  </html>
+  
