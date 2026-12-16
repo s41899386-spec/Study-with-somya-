@@ -29,7 +29,7 @@ const db = getFirestore(app);
 const $ = id => document.getElementById(id);
 
 // ଏଠାରେ ନିଜର ପୁରୁଣା Admin UID ବସାଅ
-const ADMIN_UID = "YOUR_EXISTING_ADMIN_UID";
+const ADMIN_UID = "7slUnzsQQ9UcXBeEMfsilRJAU4I3";
 
 let currentUser = null;
 let isAdmin = false;
